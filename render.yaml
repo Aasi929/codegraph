@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: codegraph-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: CODEGRAPH_SCAN_ROOT
+        value: /app
+      - key: CODEGRAPH_CORS_ORIGINS
+        value: "*"
+      - key: CODEGRAPH_MAX_FILES
+        value: "5000"
+      - key: CODEGRAPH_MAX_FILE_BYTES
+        value: "1000000"
+
+  - type: web
+    name: codegraph-demo
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: codegraph-api.onrender.com

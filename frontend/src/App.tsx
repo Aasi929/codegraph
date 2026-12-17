@@ -6,7 +6,10 @@ import {
   ShieldCheck, TerminalSquare
 } from "lucide-react";
 
-const API = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
+const configuredApi = (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
+const API = configuredApi.startsWith("http")
+  ? configuredApi
+  : `https://${configuredApi}/api/v1`;
 
 type ModuleNode = {
   id: string;
