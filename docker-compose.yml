@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/workspace
+    environment:
+      CODEGRAPH_SCAN_ROOT: /workspace
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_API_URL: http://127.0.0.1:8000/api/v1
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
