@@ -9,6 +9,7 @@ venv/
 # Frontend
 node_modules/
 dist/
+*.tsbuildinfo
 .env
 .env.*
 !.env.example
