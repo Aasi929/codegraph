@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentType } from "react";
+import { useMemo, useState, type ComponentType, type CSSProperties } from "react";
 import { ReactFlow, Background, Controls, MiniMap, type Edge, type Node, type ReactFlowProps } from "@xyflow/react";
 import {
   Activity, AlertTriangle, Boxes, Braces, ChevronRight, CircleDot,
@@ -280,7 +280,7 @@ export default function App() {
                       {data.nodes.slice(0, 12).map((node, i) => (
                         <button
                           className={selected === node.id ? "preview-node selected" : "preview-node"}
-                          style={{ "--i": i } as React.CSSProperties}
+                          style={{ "--i": i } as CSSProperties}
                           key={node.id}
                           onClick={() => { setSelected(node.id); setView("graph"); inspect(node.id); }}
                         >
@@ -295,7 +295,7 @@ export default function App() {
                   <section className="panel health-panel">
                     <div className="panel-head"><div><span className="eyebrow">ARCHITECTURE HEALTH</span><h3>Risk signals</h3></div></div>
                     <div className="health-score">
-                      <div className="score-ring" style={{ "--score": data.metrics.cycles > 0 ? "72%" : "96%" } as React.CSSProperties}>
+                      <div className="score-ring" style={{ "--score": data.metrics.cycles > 0 ? "72%" : "96%" } as CSSProperties}>
                         <strong>{data.metrics.cycles > 0 ? "72" : "96"}</strong><span>/100</span>
                       </div>
                       <div><b>{data.metrics.cycles > 0 ? "Review needed" : "Healthy structure"}</b><p>{data.metrics.cycles} circular groups and {data.errors.length} parse issues detected.</p></div>
