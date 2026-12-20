@@ -39,6 +39,14 @@ Then enter:
 ## Security model
 CODEGRAPH does not execute analysed source code. The API only scans paths under `CODEGRAPH_SCAN_ROOT`. Do not expose this development server to an untrusted network. The starter deliberately limits analysis to Python source files and skips common generated/vendor directories.
 
+Public GitHub repositories can be analysed by entering a URL such as:
+
+```text
+https://github.com/pallets/flask
+```
+
+CODEGRAPH validates the URL, shallow-fetches the repository into a temporary server directory, analyses it, and removes the fetched clone when the request completes. Credentials and private SSH cloning are not supported.
+
 ## Current capabilities
 - Public GitHub URLs (`https://github.com/owner/repo`, including a branch, commit, or directory) are cloned shallowly and analysed without executing the source
 - Safe directory traversal constrained to an explicitly configured root

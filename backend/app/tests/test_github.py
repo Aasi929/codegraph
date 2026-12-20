@@ -83,3 +83,14 @@ def test_clone_fetches_validated_url(tmp_path, monkeypatch):
     assert path.is_dir()
     assert ["git", "fetch", "--depth", "1", "origin", "HEAD"] in calls
     assert all(spec.clone_url == command[-1] for command in calls if command[:3] == ["git", "remote", "add"])
+
+
+def test_analyze_rejects_credentials_and_private_protocols(tmp_path):
+    with pytest.raises(ValueError):
+        analyze_repository(
+            "https://token@github.com/pallets/flask",
+            tmp_path,
+            100,
+            100000,
+            clone_root=tmp_path / "clones",
+        )
