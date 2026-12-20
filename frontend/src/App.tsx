@@ -24,6 +24,7 @@ type ModuleNode = {
 
 type Analysis = {
   repository: string;
+  source?: { type: string; url: string | null; ref: string | null };
   metrics: {
     files: number;
     functions: number;
@@ -53,7 +54,7 @@ type View = "overview" | "graph" | "architecture" | "diagnostics";
 
 export default function App() {
   const Flow = ReactFlow as unknown as ComponentType<ReactFlowProps<Node, Edge>>;
-  const [path, setPath] = useState("sample_repositories/demo_project");
+  const [path, setPath] = useState("https://github.com/pallets/flask");
   const [data, setData] = useState<Analysis | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [impact, setImpact] = useState<Impact | null>(null);
@@ -192,12 +193,12 @@ export default function App() {
 
         <div className="engine-card">
           <div className="engine-card-head"><span className="status-dot" />ENGINE ONLINE</div>
-          <p>Local AST analysis</p>
-          <small>Python · v0.1.0</small>
+          <p>AST analysis · GitHub URLs</p>
+          <small>Python · v0.2.0</small>
         </div>
         <div className="sidebar-footer">
           <ShieldCheck size={14} />
-          <span>SCAN ROOT RESTRICTED</span>
+          <span>PUBLIC GITHUB REPOS</span>
         </div>
       </aside>
 
@@ -209,7 +210,7 @@ export default function App() {
           </div>
           <div className="topbar-actions">
             {data && <span className="analysis-state"><span className="status-dot" />Analysis complete</span>}
-            <span className="local-pill"><TerminalSquare size={13} />Local environment</span>
+            <span className="local-pill"><TerminalSquare size={13} />{data?.source?.type === "github" ? "GitHub source" : "Local or GitHub"}</span>
           </div>
         </header>
 
@@ -218,7 +219,7 @@ export default function App() {
             <div className="scan-icon"><FolderSearch size={18} /></div>
             <div>
               <b>Analyse repository</b>
-              <p>Enter a directory inside your configured CODEGRAPH_SCAN_ROOT.</p>
+              <p>Paste a public GitHub URL, or a directory inside CODEGRAPH_SCAN_ROOT.</p>
             </div>
           </div>
           <div className="scan-controls">
@@ -227,8 +228,8 @@ export default function App() {
               <input
                 value={path}
                 onChange={(e) => setPath(e.target.value)}
-                aria-label="Repository path"
-                placeholder="sample_repositories/demo_project"
+                aria-label="Repository path or GitHub URL"
+                placeholder="https://github.com/owner/repository"
               />
             </div>
             <button onClick={analyse} disabled={loading || !path.trim()}>

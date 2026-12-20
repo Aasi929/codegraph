@@ -6,12 +6,19 @@ from app.core.config import settings
 router = APIRouter()
 
 class AnalyzeRequest(BaseModel):
-    path: str = Field(min_length=1, max_length=500)
+    path: str = Field(min_length=1, max_length=2000)
 
 @router.post("/analyze")
 def analyze(request: AnalyzeRequest):
     try:
-        return analyze_repository(request.path, settings.scan_root, settings.max_files, settings.max_file_bytes)
+        return analyze_repository(
+            request.path,
+            settings.scan_root,
+            settings.max_files,
+            settings.max_file_bytes,
+            settings.clone_root,
+            settings.clone_timeout,
+        )
     except (ValueError, OSError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 

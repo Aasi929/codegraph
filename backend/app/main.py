@@ -25,4 +25,8 @@ def root():
 
 @app.get("/api/v1/health")
 def health():
-    return {"status": "healthy", "scan_root_configured": bool(settings.scan_root)}
+    return {
+        "status": "healthy",
+        "scan_root_configured": bool(settings.scan_root),
+        "github_urls": True,
+    }

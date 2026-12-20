@@ -2,6 +2,7 @@ import ast
 from pathlib import Path
 from typing import Any
 import networkx as nx
+from app.services.github import clone_github_repository, is_github_reference
 
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules", "dist", "build", ".mypy_cache", ".pytest_cache"}
 _LAST_GRAPH: nx.DiGraph | None = None
@@ -25,9 +26,25 @@ def _module_name(relative: Path) -> str:
         parts.pop()
     return ".".join(parts)
 
-def analyze_repository(user_path: str, scan_root: Path, max_files: int, max_file_bytes: int):
+def analyze_repository(
+    user_path: str,
+    scan_root: Path,
+    max_files: int,
+    max_file_bytes: int,
+    clone_root: Path | None = None,
+    clone_timeout: int = 90,
+):
     global _LAST_GRAPH, _LAST_RESULT
-    repo = _safe_repo_path(user_path, scan_root)
+    source = {"type": "local", "url": None, "ref": None}
+    label = None
+    if is_github_reference(user_path):
+        if clone_root is None:
+            raise ValueError("GitHub URLs are not enabled on this server.")
+        spec, repo = clone_github_repository(user_path, clone_root, clone_timeout)
+        source = {"type": "github", "url": spec.clone_url.removesuffix(".git"), "ref": spec.ref or "default"}
+        label = spec.display
+    else:
+        repo = _safe_repo_path(user_path, scan_root)
     files = []
     for current, dirs, names in __import__("os").walk(repo, followlinks=False):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
@@ -101,7 +118,8 @@ def analyze_repository(user_path: str, scan_root: Path, max_files: int, max_file
     }
     _LAST_GRAPH = graph
     _LAST_RESULT = {
-        "repository": str(repo),
+        "repository": label or str(repo),
+        "source": source,
         "metrics": metrics,
         "nodes": nodes,
         "edges": edges,
