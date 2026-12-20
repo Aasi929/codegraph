@@ -78,5 +78,18 @@ cd frontend
 npm run build
 ```
 
+## Deploy the frontend to Vercel
+
+Import `Aasi929/codegraph` into Vercel and set:
+
+```text
+Framework Preset: Vite
+Build Command: cd frontend && npm install && npm run build
+Output Directory: frontend/dist
+VITE_API_URL=https://YOUR-CODEGRAPH-API-URL/api/v1
+```
+
+The repository includes `vercel.json` for SPA routing. The FastAPI backend must remain separately deployed with Git installed and access to temporary disk storage.
+
 ## License
 MIT
