@@ -71,13 +71,13 @@ def analyze_repository(
             if path.stat().st_size > max_file_bytes:
                 errors.append({"file": rel.as_posix(), "error": "File exceeds configured size limit"})
                 continue
-            source = path.read_text(encoding="utf-8")
-            tree = ast.parse(source, filename=rel.as_posix())
+            file_source = path.read_text(encoding="utf-8")
+            tree = ast.parse(file_source, filename=rel.as_posix())
         except (UnicodeDecodeError, SyntaxError, OSError) as exc:
             errors.append({"file": rel.as_posix(), "error": str(exc)})
             continue
 
-        modules[module] = {"id": module, "path": rel.as_posix(), "loc": len(source.splitlines())}
+        modules[module] = {"id": module, "path": rel.as_posix(), "loc": len(file_source.splitlines())}
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 functions.append({"module": module, "name": node.name, "line": node.lineno, "id": f"{module}:{node.name}:{node.lineno}"})

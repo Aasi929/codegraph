@@ -82,4 +82,4 @@ def test_clone_fetches_validated_url(tmp_path, monkeypatch):
     assert spec.display == "octocat/Hello-World"
     assert path.is_dir()
     assert ["git", "fetch", "--depth", "1", "origin", "HEAD"] in calls
-    assert all("octocat/Hello-World.git" == command[-1] for command in calls if command[:3] == ["git", "remote", "add"])
+    assert all(spec.clone_url == command[-1] for command in calls if command[:3] == ["git", "remote", "add"])
